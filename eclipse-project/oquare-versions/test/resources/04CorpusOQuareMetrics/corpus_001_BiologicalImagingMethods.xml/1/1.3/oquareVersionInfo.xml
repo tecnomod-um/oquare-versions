@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ontologyVersionDownloadInformation>
+    <localPath>/Users/Garibaldie/Experiments/Oquare/Versions/bin/scripts/../experiments/03CorpusOriginalDownloadedOntologies/corpus_001_BiologicalImagingMethods.xml/1/1.3/1.1.3.obo</localPath>
+    <ontologyVersion xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="ontologyVersionSourceforge" idGlobal="1" idVersion="1.3">
+        <commiter>jmm13</commiter>
+        <date>2010-04-29T01:20:00+02:00</date>
+        <format>obo</format>
+        <name>Biological Imaging Methods</name>
+        <url>http://obo.cvs.sourceforge.net//viewvc/obo/obo/ontology/experimental_conditions/imaging_methods/image.obo?revision=1.3</url>
+    </ontologyVersion>
+</ontologyVersionDownloadInformation>

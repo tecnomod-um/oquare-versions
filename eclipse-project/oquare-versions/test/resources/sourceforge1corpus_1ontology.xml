@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<sourceforge1CorpusInfoList>
+	<corpusList globalId="1">
+		<format>obo</format>
+		<name>Biological Imaging Methods</name>
+		<url>http://obo.cvs.sourceforge.net/viewvc/obo/obo/ontology/experimental_conditions/imaging_methods/image.obo?view=log
+		</url>
+	</corpusList>
+	<corpusList globalId="2">
+		<format>obo</format>
+		<name>Ascomycete Phenotype</name>
+		<url>http://obo.cvs.sourceforge.net/viewvc/obo/obo/ontology/phenotype/ascomycete_phenotype.obo?view=log
+		</url>
+	</corpusList>
+</sourceforge1CorpusInfoList>
