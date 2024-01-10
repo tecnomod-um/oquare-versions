@@ -76,17 +76,7 @@ public class OquareGen {
 			oquarePerformanceInformation.setPathSearchTime(p.getPathSearchTime());
 			obj.setOquarePerformanceInformation(oquarePerformanceInformation);
 		}
-		else if ( subcharacteristics.getBasicMetrics() instanceof oquare.modification.OquareBasicMetrics_Jena ) {
-			// Obtain the performance values
-			PerformanceMetrics p = ((oquare.modification.OquareBasicMetrics_Jena)subcharacteristics.getBasicMetrics()).getPerformance();
-			// Save as a bean
-			OquarePerformanceInformation oquarePerformanceInformation = new OquarePerformanceInformation();
-			oquarePerformanceInformation.setProcessingType(processing);
-			oquarePerformanceInformation.setOquareExecutionTime(p.getOquareExecutionTime());
-			oquarePerformanceInformation.setJvmMaxMem(p.getJvmMaxMem());
-			obj.setOquarePerformanceInformation(oquarePerformanceInformation);
-			
-		}
+
 		
 		// REGISTER METAMETRICS
 		OquareBasicMetrics oquareBasicMetrics = new OquareBasicMetrics();			
