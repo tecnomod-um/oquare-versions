@@ -7,7 +7,7 @@ import um.gwt.shared.oquare.model.OquareScaleConfiguration;
 
 public class OquareScaleConfigurationGen {
 		
-	public static OquareScaleConfiguration createObject (oquare.modification.OquareScaleConfiguration scaleConfiguration) {
+	public static OquareScaleConfiguration createObject (oquare.OquareScaleConfiguration scaleConfiguration) {
 		OquareScaleConfiguration obj = new OquareScaleConfiguration();
 		obj.setScaleMapByMetrics(new HashMap<String, Scale>());
 		for ( String key : scaleConfiguration.getScaleMap().keySet() ) {

@@ -4,25 +4,18 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>es.um.dis.tecnomod</groupId>
 	<artifactId>oquare-versions</artifactId>
-	<version>0.0.2-SNAPSHOT</version>
+	<version>0.0.2</version>
 	<packaging>jar</packaging>
-	
+
 	<properties>
 		<maven.compiler.release>17</maven.compiler.release>
 		<main.class>um.cmd.RunOquare</main.class>
 		<pellet.version>2.4.0-dllearner</pellet.version>
 		<pellet.group>com.clarkparsia.pellet</pellet.group>
 		<jena.version>2.13.0</jena.version>
-		<!-- <pellet.version>2.0.0-rc7</pellet.version> -->
-		<!-- <pellet.group>org.mindswap.pellet</pellet.group> -->
+		<oquare-core.version>0.0.2</oquare-core.version>
 	</properties>
 
-	<!-- <repositories> -->
-	<!-- <repository> -->
-	<!-- <id>ImageJ</id> -->
-	<!-- <url>http://maven.imagej.net/content/repositories/public/</url> -->
-	<!-- </repository> -->
-	<!-- </repositories> -->
 
 	<build>
 		<plugins>
@@ -64,22 +57,25 @@
 		<dependency>
 			<groupId>es.um.dis.tecnomod</groupId>
 			<artifactId>oquare-core</artifactId>
-			<version>0.0.2-SNAPSHOT</version>
-		</dependency>
-		
-		<!-- API, java.xml.bind module -->
-		<dependency>
-			<groupId>jakarta.xml.bind</groupId>
-			<artifactId>jakarta.xml.bind-api</artifactId>
-			<version>2.3.2</version>
+			<version>${oquare-core.version}</version>
 		</dependency>
 
-		<!-- Runtime, com.sun.xml.bind module -->
 		<dependency>
-			<groupId>org.glassfish.jaxb</groupId>
-			<artifactId>jaxb-runtime</artifactId>
-			<version>2.3.2</version>
+			<groupId>com.sun.xml.bind</groupId>
+			<artifactId>jaxb-core</artifactId>
+			<version>2.3.0.1</version>
 		</dependency>
+		<dependency>
+			<groupId>javax.xml.bind</groupId>
+			<artifactId>jaxb-api</artifactId>
+			<version>2.3.1</version>
+		</dependency>
+		<dependency>
+			<groupId>com.sun.xml.bind</groupId>
+			<artifactId>jaxb-impl</artifactId>
+			<version>2.3.1</version>
+		</dependency>
+
 		<!-- https://mvnrepository.com/artifact/commons-io/commons-io -->
 		<dependency>
 			<groupId>commons-io</groupId>
@@ -162,22 +158,6 @@
 			<groupId>net.sourceforge.owlapi</groupId>
 			<artifactId>owlapi-distribution</artifactId>
 			<version>3.4.5</version>
-		</dependency>
-
-		<!-- https://mvnrepository.com/artifact/au.csiro/snorocket-owlapi -->
-		<dependency>
-			<groupId>au.csiro</groupId>
-			<artifactId>snorocket-owlapi</artifactId>
-			<version>2.5.7</version>
-		</dependency>
-
-
-		<!-- https://mvnrepository.com/artifact/au.csiro/snorocket-parent -->
-		<dependency>
-			<groupId>au.csiro</groupId>
-			<artifactId>snorocket-parent</artifactId>
-			<version>2.5.1</version>
-			<type>pom</type>
 		</dependency>
 
 

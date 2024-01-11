@@ -9,7 +9,7 @@ import org.semanticweb.owlapi.model.OWLOntologyCreationException;
 
 import oquare.CopyOfOquareMetrics;
 import oquare.OquareCharacteristics;
-import oquare.modification.OquareCharacteristicsAndSubcharacteristics;
+import oquare.OquareCharacteristicsAndSubcharacteristics;
 import oquare.owlapi.metrics.performance.PerformanceMetrics;
 import um.gwt.shared.corpusgen.ontology.OntologyVersionDownloadInformation;
 import um.gwt.shared.oquare.model.Oquare;
@@ -61,9 +61,9 @@ public class OquareGen {
 		obj.setOquareGeneralInformation(oquareGeneralInformation);
 				
 		// REGISTER PERFORMANCE INFORMATION
-		if ( subcharacteristics.getBasicMetrics() instanceof oquare.modification.OquareBasicMetrics_OwlApi ) {
+		if ( subcharacteristics.getBasicMetrics() instanceof oquare.OquareBasicMetrics_OwlApi ) {
 			// Obtain the performance values
-			PerformanceMetrics p = ((oquare.modification.OquareBasicMetrics_OwlApi)subcharacteristics.getBasicMetrics()).getPerformance();
+			PerformanceMetrics p = ((oquare.OquareBasicMetrics_OwlApi)subcharacteristics.getBasicMetrics()).getPerformance();
 			// Save as a bean
 			OquarePerformanceInformation oquarePerformanceInformation = new OquarePerformanceInformation();
 			oquarePerformanceInformation.setProcessingType(processing);
@@ -85,14 +85,14 @@ public class OquareGen {
 		oquareBasicMetrics.setNumberOfUsagesOfProperties(myMetrics.getNumeroPropiedades());
 		oquareBasicMetrics.setSumOfDirectAncestorsOfLeafClasses(myMetrics.getSumaPadresDirectosClasesHoja());		
 		oquareBasicMetrics.setSumOfDirectAncestorsOfClasses_Inf(myMetrics.getSumaPadresDirectosClases());
-		if ( myMetrics instanceof oquare.modification.CopyOfOquareMetrics ) {
-			oquareBasicMetrics.setSumOfDirectAncestorsOfClasses_Ass(((oquare.modification.CopyOfOquareMetrics)myMetrics).getSumaPadreDirectosClasses_Ass());
+		if ( myMetrics instanceof oquare.CopyOfOquareMetrics ) {
+			oquareBasicMetrics.setSumOfDirectAncestorsOfClasses_Ass(((oquare.CopyOfOquareMetrics)myMetrics).getSumaPadreDirectosClasses_Ass());
 		}
 		oquareBasicMetrics.setSumOfPathLengthsFromLeavesToThing(myMetrics.getSumaCaminosHojaHastaThing());
 		oquareBasicMetrics.setNumberOfPaths(myMetrics.getNumeroCaminosTotales());
 		oquareBasicMetrics.setNumberOfClassesWithMoreThanOneDirectAncestor_Inf(myMetrics.getNumeroClasesMasDeUnPadreDirecto());
-		if ( myMetrics instanceof oquare.modification.CopyOfOquareMetrics ) {
-			oquareBasicMetrics.setNumberOfClassesWithMoreThanOneDirectAncestor_Ass(((oquare.modification.CopyOfOquareMetrics)myMetrics).getNumeroClasesMasDeUnPadreDirecto_Ass());
+		if ( myMetrics instanceof oquare.CopyOfOquareMetrics ) {
+			oquareBasicMetrics.setNumberOfClassesWithMoreThanOneDirectAncestor_Ass(((oquare.CopyOfOquareMetrics)myMetrics).getNumeroClasesMasDeUnPadreDirecto_Ass());
 		}
 		oquareBasicMetrics.setNumberOfInstances(myMetrics.getNumeroTotalDeInstancias());
 		oquareBasicMetrics.setSumOfClassRelationships(myMetrics.getSumaRelacionesClase());
@@ -100,12 +100,12 @@ public class OquareGen {
 		oquareBasicMetrics.setSumOfAnnotations(myMetrics.getSumaAnotaciones());
 		oquareBasicMetrics.setSumOfAttributes(myMetrics.getSumaAtributos());
 		oquareBasicMetrics.setMaxDepth_Inf(myMetrics.getProfundidadMaxima());
-		if ( myMetrics instanceof oquare.modification.CopyOfOquareMetrics ) {
-			oquareBasicMetrics.setMaxDepth_Ass(((oquare.modification.CopyOfOquareMetrics)myMetrics).getProfundidadMaxima_Ass());
-			oquareBasicMetrics.setNumberOfCycles_Ass(((oquare.modification.CopyOfOquareMetrics)myMetrics).getNumberOfCycles_Ass());
-			oquareBasicMetrics.setNumberOfCycles_Inf(((oquare.modification.CopyOfOquareMetrics)myMetrics).getNumberOfCycles_Inf());
-			oquareBasicMetrics.setSumOfDirectAncestorsOfClassesWithMoreThanOneDirectAncestor_Ass(((oquare.modification.CopyOfOquareMetrics)myMetrics).getSumaPadresDirectosDeClasesConMasDeUnPadreDirecto_Ass());
-			oquareBasicMetrics.setSumOfDirectAncestorsOfClassesWithMoreThanOneDirectAncestor_Inf(((oquare.modification.CopyOfOquareMetrics)myMetrics).getSumaPadresDirectosDeClasesConMasDeUnPadreDirecto_Inf());
+		if ( myMetrics instanceof oquare.CopyOfOquareMetrics ) {
+			oquareBasicMetrics.setMaxDepth_Ass(((oquare.CopyOfOquareMetrics)myMetrics).getProfundidadMaxima_Ass());
+			oquareBasicMetrics.setNumberOfCycles_Ass(((oquare.CopyOfOquareMetrics)myMetrics).getNumberOfCycles_Ass());
+			oquareBasicMetrics.setNumberOfCycles_Inf(((oquare.CopyOfOquareMetrics)myMetrics).getNumberOfCycles_Inf());
+			oquareBasicMetrics.setSumOfDirectAncestorsOfClassesWithMoreThanOneDirectAncestor_Ass(((oquare.CopyOfOquareMetrics)myMetrics).getSumaPadresDirectosDeClasesConMasDeUnPadreDirecto_Ass());
+			oquareBasicMetrics.setSumOfDirectAncestorsOfClassesWithMoreThanOneDirectAncestor_Inf(((oquare.CopyOfOquareMetrics)myMetrics).getSumaPadresDirectosDeClasesConMasDeUnPadreDirecto_Inf());
 		}
 		obj.setOquareBasicMetrics(oquareBasicMetrics);
 			
@@ -126,8 +126,8 @@ public class OquareGen {
 		oquareMetrics.setANOnto(model.getCharacteristics().getSubcharacteristics().getMetrics().getANOnto());
 		oquareMetrics.setTMOnto(model.getCharacteristics().getSubcharacteristics().getMetrics().getTMOnto());
 		// REGISTER OQUARE METRIS
-		if ( model.getCharacteristics().getSubcharacteristics().getMetrics() instanceof oquare.modification.CopyOfOquareMetrics ) {
-			oquare.modification.CopyOfOquareMetrics modifiedMetrics = (oquare.modification.CopyOfOquareMetrics) model.getCharacteristics().getSubcharacteristics().getMetrics();
+		if ( model.getCharacteristics().getSubcharacteristics().getMetrics() instanceof oquare.CopyOfOquareMetrics ) {
+			oquare.CopyOfOquareMetrics modifiedMetrics = (oquare.CopyOfOquareMetrics) model.getCharacteristics().getSubcharacteristics().getMetrics();
 			oquareMetrics.setCBOnto2(modifiedMetrics.getCBOnto2());
 			oquareMetrics.setPROnto(modifiedMetrics.getPROnto());
 			oquareMetrics.setTMOnto2(modifiedMetrics.getTMOnto2());
@@ -152,7 +152,7 @@ public class OquareGen {
 		oquareMetricsScaled.setCROnto(subcharacteristics.getScaledCROnto());
 		oquareMetricsScaled.setANOnto(subcharacteristics.getScaledANOnto());
 		oquareMetricsScaled.setTMOnto(subcharacteristics.getScaledTMOnto());
-		if ( model.getCharacteristics().getSubcharacteristics().getMetrics() instanceof oquare.modification.CopyOfOquareMetrics ) {
+		if ( model.getCharacteristics().getSubcharacteristics().getMetrics() instanceof oquare.CopyOfOquareMetrics ) {
 			oquareMetricsScaled.setCBOnto2(subcharacteristics.getScaledCBOnto2());
 			oquareMetricsScaled.setPROnto(subcharacteristics.getScaledPROnto());
 			oquareMetricsScaled.setTMOnto2(subcharacteristics.getScaledTMOnto2());
