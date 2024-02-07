@@ -7,12 +7,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
-import java.util.logging.Logger;
 
 import javax.xml.bind.JAXBException;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.validator.routines.UrlValidator;
+import org.semanticweb.owlapi.apibinding.OWLManager;
+import org.semanticweb.owlapi.model.OWLOntology;
+import org.semanticweb.owlapi.model.OWLOntologyCreationException;
 
 import um.gwt.shared.corpusgen.ontology.OntologyVersion;
 import um.gwt.shared.corpusgen.ontology.OntologyVersionBioPortal;
@@ -20,6 +22,7 @@ import um.gwt.shared.corpusgen.ontology.OntologyVersionDownloadInformation;
 import um.gwt.shared.oquare.model.TypeOfProcessing;
 import um.library.cmdio.CmdInputOutput;
 import um.library.log.DefaultFileLogger;
+import um.library.rdf.SaveAsRDF;
 import um.library.regex.MyRegexParsers;
 import um.library.xml.SaveAsXML;
 import um.oquare.versions.tools.CalculateOquareMetrics;
@@ -60,7 +63,8 @@ public class RunOquare {
 
 		// Extract the parameters according to the format...
 		String ontologyStr = MyRegexParsers.extractInputParameter("ontology", inputParameters);
-		String outputFileStr = MyRegexParsers.extractInputParameter("outputFile", inputParameters);
+		String outputXMLFileStr = MyRegexParsers.extractInputParameter("outputFileXML", inputParameters);
+		String outputRDFFileStr = MyRegexParsers.extractInputParameter("outputFileRDF", inputParameters);
 		String reasonerStr = MyRegexParsers.extractInputParameter("reasoner", inputParameters);
 		String ontoName = MyRegexParsers.extractInputParameter("ontoName", inputParameters);
 		
@@ -76,8 +80,8 @@ public class RunOquare {
 				throw new IllegalArgumentException("The file specified in --ontology "+ontologyFile.getAbsolutePath()+" does not exist.");
 			}
 		}
-		if ( outputFileStr != null ) {
-			File outputFile = new File(outputFileStr);
+		if ( outputXMLFileStr != null ) {
+			File outputFile = new File(outputXMLFileStr);
 			if ( outputFile.exists() ) {
 				throw new IllegalArgumentException("The file specified in --outputFile "+outputFile.getAbsolutePath()+" already exists.");
 			}
@@ -120,16 +124,22 @@ public class RunOquare {
 			timeEnd = System.currentTimeMillis();
 			System.err.println("Oquare metrics calculated in "+(timeEnd-timeStart)+" msec.");
 			// STEP 2: save the oquare metrics result
-			File outputFile = null;
-			if ( outputFileStr == null ) {
-				outputFile = File.createTempFile("oquareResults", ".xml");
+			File outputXMLFile = null;
+			if ( outputXMLFileStr == null ) {
+				outputXMLFile = File.createTempFile("oquareResults", ".xml");
 			}
 			else {
 				oquareMetrics.getOquareGeneralInformation().getOntologyInformation().getOntologyVersion().setName(ontoName);
-				outputFile = new File(outputFileStr);
+				outputXMLFile = new File(outputXMLFileStr);
 			}
-			SaveAsXML.obj2file(oquareMetrics, outputFile); 
-			System.err.println("Results saved in: \"" + outputFile.getAbsolutePath() + "\".");
+			SaveAsXML.obj2file(oquareMetrics, outputXMLFile); 
+			System.err.println("Results in xml saved in: \"" + outputXMLFile.getAbsolutePath() + "\".");
+			
+			if (outputRDFFileStr != null) {
+				File outputRDFFile = new File(outputRDFFileStr);
+				SaveAsRDF.save(oquareMetrics, outputRDFFile);
+				System.err.println("Results in rdf saved in: \"" + outputRDFFile.getAbsolutePath() + "\".");
+			}
 		} catch (Exception ex) {
 			ex.printStackTrace();
 			System.err.println("Error: \"" + ex.getMessage() + "\".");
@@ -151,7 +161,10 @@ public class RunOquare {
 				+ "\t1. --ontology: url or file with the ontology source"
 				+ "\n";
 		strDescParam = strDescParam
-				+ "\t2. --outputFile YY (optional): output file where the OQuare quality scroes will be saved"
+				+ "\t2. --outputFileXML YY (optional): output xml file where the OQuare quality scroes will be saved"
+				+ "\n";
+		strDescParam = strDescParam
+				+ "\t2. --outputFileRDF YY (optional): output rdf file where the OQuare quality scroes will be saved"
 				+ "\n";
 		strDescParam = strDescParam
 				+ "\t3. --reasoner YY (optional): by default HERMIT. Values {HERMIT, ELK}"
@@ -161,11 +174,17 @@ public class RunOquare {
 
 	}
 	
-	private static OntologyVersionDownloadInformation getOvdi (String ontology) throws IOException{
+	private static OntologyVersionDownloadInformation getOvdi (String ontologyPath) throws IOException{
+		OWLOntology ontology = null;
+		try {
+			ontology = OWLManager.createOWLOntologyManager().loadOntologyFromOntologyDocument(new File(ontologyPath));
+		} catch (OWLOntologyCreationException e) {
+			ontology = null;
+		}
 		
 		// Create ontology version
-		String idGlobal = "--";
-		String idVersion = "--";
+		String idGlobal = getOntologyIRI(ontology);
+		String idVersion =getOntologyVersionIRI(ontology);
 		String name = "--";
 		String url = "--";
 		Date date = new Date(System.currentTimeMillis());
@@ -177,15 +196,31 @@ public class RunOquare {
 		OntologyVersion oVersion = new OntologyVersionBioPortal(idGlobal, idVersion, name, url, date, commiter, format, description, contactEmail, homePage);
 		
 		// Preprocess the ontology
-		File ontologyFile = new File(ontology);
-		if ( UrlValidator.getInstance().isValid(ontology) ) {
+		File ontologyFile = new File(ontologyPath);
+		if ( UrlValidator.getInstance().isValid(ontologyPath) ) {
 			ontologyFile = File.createTempFile("ontology", "");
-			FileUtils.copyURLToFile(new URL(ontology), ontologyFile);
+			FileUtils.copyURLToFile(new URL(ontologyPath), ontologyFile);
 		}
 		
 		// Create the Download information file
 		OntologyVersionDownloadInformation ovdi = new OntologyVersionDownloadInformation(oVersion, ontologyFile.getAbsolutePath());
 		return ovdi;
+	}
+	
+	private static String getOntologyVersionIRI(OWLOntology ontology) {
+		String ontologyVersionIRI = ontology.getOntologyID().getVersionIRI().toString();
+		if (ontologyVersionIRI != null) {
+			return ontologyVersionIRI;
+		}
+		return "--";
+	}
+	
+	private static String getOntologyIRI(OWLOntology ontology) {
+		String ontologyIRI = ontology.getOntologyID().getOntologyIRI().toString();
+		if (ontologyIRI != null) {
+			return ontologyIRI;
+		}
+		return "--";
 	}
 	
 }
