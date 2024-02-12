@@ -80,12 +80,12 @@ public class RunOquare {
 				throw new IllegalArgumentException("The file specified in --ontology "+ontologyFile.getAbsolutePath()+" does not exist.");
 			}
 		}
-		if ( outputXMLFileStr != null ) {
-			File outputFile = new File(outputXMLFileStr);
-			if ( outputFile.exists() ) {
-				throw new IllegalArgumentException("The file specified in --outputFile "+outputFile.getAbsolutePath()+" already exists.");
-			}
-		}
+//		if ( outputXMLFileStr != null ) {
+//			File outputFile = new File(outputXMLFileStr);
+//			if ( outputFile.exists() ) {
+//				throw new IllegalArgumentException("The file specified in --outputFile "+outputFile.getAbsolutePath()+" already exists.");
+//			}
+//		}
 		ReasonerType reasoner = ReasonerType.HERMIT;
 		if ( reasonerStr != null ) {
 			boolean isValid = false;
@@ -161,10 +161,10 @@ public class RunOquare {
 				+ "\t1. --ontology: url or file with the ontology source"
 				+ "\n";
 		strDescParam = strDescParam
-				+ "\t2. --outputFileXML YY (optional): output xml file where the OQuare quality scroes will be saved"
+				+ "\t2. --outputFileXML YY (optional): output xml file where the OQuare quality scores will be saved"
 				+ "\n";
 		strDescParam = strDescParam
-				+ "\t2. --outputFileRDF YY (optional): output rdf file where the OQuare quality scroes will be saved"
+				+ "\t2. --outputFileRDF YY (optional): output rdf file where the OQuare quality scores will be saved"
 				+ "\n";
 		strDescParam = strDescParam
 				+ "\t3. --reasoner YY (optional): by default HERMIT. Values {HERMIT, ELK}"
