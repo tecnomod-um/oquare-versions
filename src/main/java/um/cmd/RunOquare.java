@@ -208,17 +208,15 @@ public class RunOquare {
 	}
 	
 	private static String getOntologyVersionIRI(OWLOntology ontology) {
-		String ontologyVersionIRI = ontology.getOntologyID().getVersionIRI().toString();
-		if (ontologyVersionIRI != null) {
-			return ontologyVersionIRI;
+		if (ontology.getOntologyID().getVersionIRI() != null) {
+			return ontology.getOntologyID().getVersionIRI().toString();
 		}
 		return "--";
 	}
 	
 	private static String getOntologyIRI(OWLOntology ontology) {
-		String ontologyIRI = ontology.getOntologyID().getOntologyIRI().toString();
-		if (ontologyIRI != null) {
-			return ontologyIRI;
+		if (ontology.getOntologyID().getOntologyIRI() != null) {
+			return ontology.getOntologyID().getOntologyIRI().toString();
 		}
 		return "--";
 	}
