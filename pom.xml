@@ -14,7 +14,9 @@
 		<pellet.group>com.clarkparsia.pellet</pellet.group>
 		<oquare-core.version>0.0.4-SNAPSHOT</oquare-core.version>
 		<jena.version>3.17.0</jena.version>
-		<slf4j-log4j12.version>1.5.2</slf4j-log4j12.version>
+<!--		<slf4j-log4j12.version>1.5.2</slf4j-log4j12.version>-->
+		<slf4j-log4j12.version>1.7.30</slf4j-log4j12.version>
+		<oquo-instance-creator.version>0.0.1-SNAPSHOT</oquo-instance-creator.version>
 	</properties>
 
 
@@ -55,11 +57,16 @@
 	</build>
 
 	<dependencies>
-	<dependency>
-        <groupId>org.slf4j</groupId>
-        <artifactId>slf4j-log4j12</artifactId>
-        <version>${slf4j-log4j12.version}</version>
-    </dependency>
+		<dependency>
+			<groupId>es.um.dis.tecnomod</groupId>
+			<artifactId>oquo-instance-creator</artifactId>
+			<version>${oquo-instance-creator.version}</version>
+		</dependency>
+		<dependency>
+	        <groupId>org.slf4j</groupId>
+	        <artifactId>slf4j-log4j12</artifactId>
+	        <version>${slf4j-log4j12.version}</version>
+	    </dependency>
 		<dependency>
 			<groupId>es.um.dis.tecnomod</groupId>
 			<artifactId>oquare-core</artifactId>

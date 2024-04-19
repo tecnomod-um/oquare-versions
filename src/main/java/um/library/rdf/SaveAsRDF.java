@@ -4,33 +4,41 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Map.Entry;
-import java.util.UUID;
 
 import org.apache.jena.rdf.model.Model;
 import org.apache.jena.rdf.model.ModelFactory;
-import org.apache.jena.rdf.model.Property;
-import org.apache.jena.rdf.model.Resource;
+import org.apache.jena.shacl.ValidationReport;
+import org.apache.jena.shacl.lib.ShLib;
 import org.apache.jena.vocabulary.OWL;
-import org.apache.jena.vocabulary.RDF;
 
+import es.um.dis.tecnomod.oquo.dto.ObservationInfoDTO;
+import es.um.dis.tecnomod.oquo.service.InstanceCreator;
+import es.um.dis.tecnomod.oquo.service.RDFValidator;
 import um.gwt.shared.oquare.model.Oquare;
 
 public class SaveAsRDF {
 	private static final String HIGHER_BEST_IRI = "http://purl.org/net/QualityModel#HigherBest";
+	private static final String LOWER_BEST_IRI = "http://purl.org/net/QualityModel#LowerBest";
 	private static final String RAW_SCALE_IRI = "https://purl.archive.org/oquo#RawScale";
 	public static final String OQUO_NS = "https://purl.archive.org/oquo#";
 	public static final String PROV_NS = "http://www.w3.org/ns/prov#";
 	
 	public static void save(Oquare oquareMetrics, File outputFile) throws FileNotFoundException {
 		Model rdfModel = getRDFModel(oquareMetrics);
-		rdfModel.write(new FileOutputStream(outputFile), "N-TRIPLES");
+		ValidationReport report = RDFValidator.validate(rdfModel);
+		if (!report.conforms()) {
+			ShLib.printReport(report);
+		}
+		rdfModel.write(new FileOutputStream(outputFile), "TURTLE");
 	}
 
 	private static Model getRDFModel(Oquare oquareMetrics) {
 		Map<String, String> acronymMap = getMetricAcronymMap();
+		Map<String, String> rankingFunctionMap = getMetricRankingFunctionMap();
 		
 		Calendar timestamp = Calendar.getInstance();
 		Model rdfModel = ModelFactory.createDefaultModel();
@@ -53,14 +61,16 @@ public class SaveAsRDF {
 				observationInfo.setInstrumentIRI(null);
 				observationInfo.setMetricUsedIRI(metricIRI);
 				observationInfo.setObservablePropertyIRI(null);
-				observationInfo.setRankingFunctionIRI(HIGHER_BEST_IRI);
+				observationInfo.setRankingFunctionIRI(rankingFunctionMap.get(metricAcronym));
 				observationInfo.setScaleIRI(getScaleIRI(metricIRI));
 				observationInfo.setScaleTypeIRI(RAW_SCALE_IRI);
 				observationInfo.setSourceDocumentIRI(sourceDocumentIRI);
 				observationInfo.setTimestamp(timestamp);
 				observationInfo.setUnitOfMeasureIRI(null);
 				observationInfo.setValue(metricValue);
-				createObservation(rdfModel, observationInfo);
+				observationInfo.setConfigurationDataList(Collections.emptyList());
+				observationInfo.setIssues(Collections.emptyList());
+				InstanceCreator.createObservation(rdfModel, observationInfo);
 			} else {
 				System.err.println(String.format("Error - metric %s (%s) not found.", metricAcronym, metricIRI));
 			}
@@ -68,76 +78,6 @@ public class SaveAsRDF {
 		return rdfModel;
 	}
 	
-	public static void createObservation(Model rdfModel, ObservationInfoDTO observationInfo) {
-		String featureOfInterestIRI = observationInfo.getFeatureOfInterestIRI();
-		String featureOfInterestTypeIRI = observationInfo.getFeatureOfInterestTypeIRI();
-		String sourceDocumentIRI = observationInfo.getSourceDocumentIRI();
-		String metricUsedIRI = observationInfo.getMetricUsedIRI();
-		String scaleIRI = observationInfo.getScaleIRI();
-		String scaleTypeIRI = observationInfo.getScaleTypeIRI();
-		String rankingFunctionIRI = observationInfo.getRankingFunctionIRI();
-		Object value = observationInfo.getValue();
-		Calendar timestamp = observationInfo.getTimestamp();
-		
-		/* Evaluation and evaluationSubject */
-		String evaluationIRI = OQUO_NS + UUID.randomUUID().toString();
-		Resource evaluationSubject = rdfModel.createResource(featureOfInterestIRI, rdfModel.createResource("http://purl.org/net/EvaluationResult#EvaluationSubject"));
-		Resource evaluation = rdfModel.createResource(evaluationIRI, rdfModel.createResource("http://purl.org/net/EvaluationResult#Evaluation"));
-		Property evaluatedSubject = rdfModel.createProperty("http://purl.org/net/EvaluationResult#evaluatedSubject");
-		rdfModel.add(evaluation, evaluatedSubject, evaluationSubject);
-		Resource featureOfInterestType = rdfModel.createResource(featureOfInterestTypeIRI);
-		rdfModel.add(evaluationSubject, RDF.type, featureOfInterestType);
-		
-		/* Instant */
-		String instantIRI = OQUO_NS + UUID.randomUUID().toString();
-		Resource instant = rdfModel.createResource(instantIRI, rdfModel.createResource("http://www.w3.org/2006/time#Instant"));
-		Property inTime = rdfModel.createProperty("http://www.w3.org/2006/time#inXSDDateTime");
-		rdfModel.add(instant, inTime, rdfModel.createTypedLiteral(timestamp));
-		
-		/* Evaluation and instant */
-		Property performedOn = rdfModel.createProperty("http://purl.org/net/EvaluationResult#performedOn");
-		rdfModel.add(evaluation, performedOn, instant);
-		
-		/* Evaluation and EvaluationData. We used this to store the source ontology IRI */
-		if (sourceDocumentIRI != null) {
-			Resource evaluationData = rdfModel.createResource(sourceDocumentIRI, OWL.Ontology);
-			rdfModel.add(evaluationData, RDF.type, rdfModel.createResource("http://purl.org/net/EvaluationResult#EvaluationData"));
-			Property inputData = rdfModel.createProperty("http://purl.org/net/EvaluationResult#inputData");
-			rdfModel.add(evaluation, inputData, evaluationData);
-		}
-		
-		/* Quality value */
-		String qualityValueIRI = OQUO_NS + UUID.randomUUID().toString();
-		Resource qualityValue = rdfModel.createResource(qualityValueIRI, rdfModel.createResource("http://purl.org/net/EvaluationResult#QualityValue"));
-		Property hasLiteralValue = rdfModel.createProperty("http://purl.org/net/EvaluationResult#hasLiteralValue");
-		rdfModel.add(qualityValue, hasLiteralValue, rdfModel.createTypedLiteral(value));
-		
-		/* Quality value and evaluation*/
-		Property obtainedFrom = rdfModel.createProperty("http://purl.org/net/EvaluationResult#obtainedFrom");
-		Property producedQualityValue = rdfModel.createProperty("http://purl.org/net/EvaluationResult#producedQualityValue");
-		rdfModel.add(qualityValue, obtainedFrom, evaluation);
-		rdfModel.add(evaluation, producedQualityValue, qualityValue);
-		
-		/* Quality value and quality measure */
-		Resource qualityMeasure = rdfModel.createResource(metricUsedIRI, rdfModel.createResource("http://purl.org/net/QualityModel#QualityMeasure"));
-		Property forMeasure = rdfModel.createProperty("http://purl.org/net/EvaluationResult#forMeasure");
-		rdfModel.add(qualityValue, forMeasure, qualityMeasure);
-		
-		/* Measurement scale */
-		Resource measurementScale = rdfModel.createResource(scaleIRI, rdfModel.createResource(scaleTypeIRI));
-		
-		/* Measurement scale and quality value*/
-		Property isMeasuredOnScale = rdfModel.createProperty("http://purl.org/net/EvaluationResult#isMeasuredOnScale");
-		rdfModel.add(qualityValue, isMeasuredOnScale, measurementScale);
-		
-		/* Ranking function */
-		Resource rankingFunction = rdfModel.createResource(rankingFunctionIRI, rdfModel.createResource("http://purl.org/net/QualityModel#RankingFunction"));
-		
-		/* Measurement scale and ranking function */
-		Property hasRankingFunction = rdfModel.createProperty("http://purl.org/net/QualityModel#hasRankigFunction");
-		rdfModel.add(measurementScale, hasRankingFunction, rankingFunction);
-
-	}
 	
 	public static Map<String, String> getMetricAcronymMap() {
 		Map<String, String> acronymMap = new HashMap<>();
@@ -148,7 +88,7 @@ public class SaveAsRDF {
 		acronymMap.put("AROnto", "https://purl.archive.org/oquo#AttributeRichnessMetric");
 		acronymMap.put("TMOnto2", "https://purl.archive.org/oquo#Tangledness2Metric");
 		acronymMap.put("PROnto", "https://purl.archive.org/oquo#PropertiesRichnessMetric");
-		acronymMap.put("WMCOnto2", "https://purl.archive.org/oquo#WeigthMethodPerClassMetric2");
+		acronymMap.put("WMCOnto2", "https://purl.archive.org/oquo#WeigthMethodPerClass2Metric");
 		acronymMap.put("NOMOnto", "https://purl.archive.org/oquo#NumberOfPropertiesMetric");
 		acronymMap.put("DITOnto", "https://purl.archive.org/oquo#DepthOfSubsumptionHierarchyMetric");
 		acronymMap.put("CBOOnto", "https://purl.archive.org/oquo#CouplingBetweenObjectsMetric");
@@ -163,10 +103,31 @@ public class SaveAsRDF {
 		return acronymMap;
 	}
 	
+	public static Map<String, String> getMetricRankingFunctionMap() {
+		Map<String, String> rankingFunctionMap = new HashMap<>();
+		rankingFunctionMap.put("POnto", HIGHER_BEST_IRI);
+		rankingFunctionMap.put("RROnto", HIGHER_BEST_IRI);
+		rankingFunctionMap.put("LCOMOnto", LOWER_BEST_IRI);
+		rankingFunctionMap.put("INROnto", HIGHER_BEST_IRI);
+		rankingFunctionMap.put("AROnto", HIGHER_BEST_IRI);
+		rankingFunctionMap.put("TMOnto2", LOWER_BEST_IRI);
+		rankingFunctionMap.put("PROnto", HIGHER_BEST_IRI);
+		rankingFunctionMap.put("WMCOnto2", LOWER_BEST_IRI);
+		rankingFunctionMap.put("NOMOnto", LOWER_BEST_IRI);
+		rankingFunctionMap.put("DITOnto", LOWER_BEST_IRI);
+		rankingFunctionMap.put("CBOOnto", LOWER_BEST_IRI);
+		rankingFunctionMap.put("NACOnto", LOWER_BEST_IRI);
+		rankingFunctionMap.put("ANOnto", HIGHER_BEST_IRI);
+		rankingFunctionMap.put("WMCOnto", LOWER_BEST_IRI);
+		rankingFunctionMap.put("TMOnto", LOWER_BEST_IRI);
+		rankingFunctionMap.put("NOCOnto", HIGHER_BEST_IRI);
+		rankingFunctionMap.put("CROnto", HIGHER_BEST_IRI);
+		rankingFunctionMap.put("RFCOnto", LOWER_BEST_IRI);
+		
+		return rankingFunctionMap;
+	}
+	
 	private static String getScaleIRI(String metricIRI) {
-		String prefix = URIUtils.getNamespaceFromURI(metricIRI);
-		String metricName = URIUtils.getNameFromURI(metricIRI);
-		String scaleName = Character.toLowerCase(metricName.charAt(0)) + metricName.substring(1) + "Scale";
-		return prefix + scaleName;
+		return metricIRI + "Scale";
 	}
 }
