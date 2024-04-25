@@ -14,7 +14,7 @@
 		<pellet.group>com.clarkparsia.pellet</pellet.group>
 		<oquare-core.version>0.0.4</oquare-core.version>
 		<jena.version>3.17.0</jena.version>
-<!--		<slf4j-log4j12.version>1.5.2</slf4j-log4j12.version>-->
+		<!--		<slf4j-log4j12.version>1.5.2</slf4j-log4j12.version>-->
 		<slf4j-log4j12.version>1.7.30</slf4j-log4j12.version>
 		<oquo-instance-creator.version>0.0.1</oquo-instance-creator.version>
 	</properties>
@@ -31,24 +31,44 @@
 			</plugin>
 
 			<plugin>
-				<artifactId>maven-assembly-plugin</artifactId>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-shade-plugin</artifactId>
+				<version>3.5.3</version>
 				<configuration>
-					<archive>
-						<manifest>
+					<shadedArtifactAttached>false</shadedArtifactAttached>
+					<transformers>
+						<transformer
+							implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
 							<mainClass>${main.class}</mainClass>
-						</manifest>
-					</archive>
-					<descriptorRefs>
-						<descriptorRef>jar-with-dependencies</descriptorRef>
-					</descriptorRefs>
+						</transformer>
+						<transformer
+							implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer" />
+						<transformer
+							implementation="org.apache.maven.plugins.shade.resource.ApacheLicenseResourceTransformer" />
+						<transformer
+							implementation="org.apache.maven.plugins.shade.resource.ApacheNoticeResourceTransformer">
+							<addHeader>false</addHeader>
+						</transformer>
+					</transformers>
+					<filters>
+						<filter>
+							<artifact>*:*</artifact>
+							<excludes>
+								<!-- Some jars are signed but shading breaks
+								that. Don't include signing files.  -->
+								<exclude>META-INF/*.SF</exclude>
+								<exclude>META-INF/*.DSA</exclude>
+								<exclude>META-INF/*.RSA</exclude>
+							</excludes>
+						</filter>
+					</filters>
 				</configuration>
 				<executions>
 					<execution>
-						<id>make-assembly</id> <!-- this is used for inheritance
-						merges -->
-						<phase>package</phase> <!-- bind to the packaging phase -->
+						<phase>package</phase>
+						<!--<phase /><!- - Switch off -->
 						<goals>
-							<goal>single</goal>
+							<goal>shade</goal>
 						</goals>
 					</execution>
 				</executions>
@@ -63,16 +83,16 @@
 			<version>${oquo-instance-creator.version}</version>
 		</dependency>
 		<dependency>
-	        <groupId>org.slf4j</groupId>
-	        <artifactId>slf4j-log4j12</artifactId>
-	        <version>${slf4j-log4j12.version}</version>
-	    </dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-log4j12</artifactId>
+			<version>${slf4j-log4j12.version}</version>
+		</dependency>
 		<dependency>
 			<groupId>es.um.dis.tecnomod</groupId>
 			<artifactId>oquare-core</artifactId>
 			<version>${oquare-core.version}</version>
 		</dependency>
-		
+
 		<dependency>
 			<groupId>org.apache.jena</groupId>
 			<artifactId>apache-jena-libs</artifactId>
