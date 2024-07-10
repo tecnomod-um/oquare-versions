@@ -11,13 +11,10 @@ import java.util.Map.Entry;
 
 import org.apache.jena.rdf.model.Model;
 import org.apache.jena.rdf.model.ModelFactory;
-import org.apache.jena.shacl.ValidationReport;
-import org.apache.jena.shacl.lib.ShLib;
 import org.apache.jena.vocabulary.OWL;
 
 import es.um.dis.tecnomod.oquo.dto.ObservationInfoDTO;
 import es.um.dis.tecnomod.oquo.service.InstanceCreator;
-import es.um.dis.tecnomod.oquo.service.RDFValidator;
 import um.gwt.shared.oquare.model.Oquare;
 
 public class SaveAsRDF {
@@ -29,10 +26,10 @@ public class SaveAsRDF {
 	
 	public static void save(Oquare oquareMetrics, File outputFile) throws FileNotFoundException {
 		Model rdfModel = getRDFModel(oquareMetrics);
-		ValidationReport report = RDFValidator.validate(rdfModel);
-		if (!report.conforms()) {
-			ShLib.printReport(report);
-		}
+//		ValidationReport report = RDFValidator.validate(rdfModel);
+//		if (!report.conforms()) {
+//			ShLib.printReport(report);
+//		}
 		rdfModel.write(new FileOutputStream(outputFile), "TURTLE");
 	}
 
@@ -88,13 +85,13 @@ public class SaveAsRDF {
 		acronymMap.put("AROnto", "https://purl.archive.org/oquo#AttributeRichnessMetric");
 		acronymMap.put("TMOnto2", "https://purl.archive.org/oquo#Tangledness2Metric");
 		acronymMap.put("PROnto", "https://purl.archive.org/oquo#PropertiesRichnessMetric");
-		acronymMap.put("WMCOnto2", "https://purl.archive.org/oquo#WeigthMethodPerClass2Metric");
+		acronymMap.put("WMCOnto2", "https://purl.archive.org/oquo#WeightMethodPerClass2Metric");
 		acronymMap.put("NOMOnto", "https://purl.archive.org/oquo#NumberOfPropertiesMetric");
 		acronymMap.put("DITOnto", "https://purl.archive.org/oquo#DepthOfSubsumptionHierarchyMetric");
 		acronymMap.put("CBOOnto", "https://purl.archive.org/oquo#CouplingBetweenObjectsMetric");
 		acronymMap.put("NACOnto", "https://purl.archive.org/oquo#NumberOfAncestorClassesMetric");
 		acronymMap.put("ANOnto", "https://purl.archive.org/oquo#AnnotationRichnessMetric");
-		acronymMap.put("WMCOnto", "https://purl.archive.org/oquo#WeigthMethodPerClassMetric");
+		acronymMap.put("WMCOnto", "https://purl.archive.org/oquo#WeightMethodPerClassMetric");
 		acronymMap.put("TMOnto", "https://purl.archive.org/oquo#TanglednessMetric");
 		acronymMap.put("NOCOnto", "https://purl.archive.org/oquo#NumberOfChildrenClassesMetric");
 		acronymMap.put("CROnto", "https://purl.archive.org/oquo#ClassRichnessMetric");
