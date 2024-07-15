@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>es.um.dis.tecnomod</groupId>
 	<artifactId>oquare-versions</artifactId>
-	<version>0.0.6</version>
+	<version>0.0.7</version>
 	<packaging>jar</packaging>
 
 	<properties>
@@ -12,11 +12,12 @@
 		<main.class>um.cmd.RunOquare</main.class>
 		<pellet.version>2.4.0-dllearner</pellet.version>
 		<pellet.group>com.clarkparsia.pellet</pellet.group>
-		<oquare-core.version>0.0.4</oquare-core.version>
+		<oquare-core.version>0.0.5</oquare-core.version>
 		<jena.version>3.17.0</jena.version>
 		<!--		<slf4j-log4j12.version>1.5.2</slf4j-log4j12.version>-->
 		<slf4j-log4j12.version>1.7.30</slf4j-log4j12.version>
 		<oquo-instance-creator.version>0.0.1</oquo-instance-creator.version>
+		<owlapi.version>5.1.10</owlapi.version>
 	</properties>
 
 
@@ -197,7 +198,7 @@
 		<dependency>
 			<groupId>net.sourceforge.owlapi</groupId>
 			<artifactId>owlapi-distribution</artifactId>
-			<version>3.4.5</version>
+			<version>${owlapi.version}</version>
 		</dependency>
 
 
