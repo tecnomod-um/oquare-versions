@@ -15,14 +15,14 @@ import org.apache.jena.vocabulary.OWL;
 
 import es.um.dis.tecnomod.oquo.dto.ObservationInfoDTO;
 import es.um.dis.tecnomod.oquo.service.InstanceCreator;
+import es.um.dis.tecnomod.oquo.utils.Namespaces;
 import um.gwt.shared.oquare.model.Oquare;
 
 public class SaveAsRDF {
-	private static final String HIGHER_BEST_IRI = "http://purl.org/net/QualityModel#HigherBest";
-	private static final String LOWER_BEST_IRI = "http://purl.org/net/QualityModel#LowerBest";
-	private static final String RAW_SCALE_IRI = "https://purl.archive.org/oquo#RawScale";
-	public static final String OQUO_NS = "https://purl.archive.org/oquo#";
-	public static final String PROV_NS = "http://www.w3.org/ns/prov#";
+	private static final String HIGHER_BEST_IRI = Namespaces.QM_NS+ "HigherBest";
+	private static final String LOWER_BEST_IRI = Namespaces.QM_NS + "LowerBest";
+	private static final String RAW_SCALE_IRI = Namespaces.OQUO_NS + "RawScale";
+	
 	
 	public static void save(Oquare oquareMetrics, File outputFile) throws FileNotFoundException {
 		Model rdfModel = getRDFModel(oquareMetrics);
@@ -31,6 +31,7 @@ public class SaveAsRDF {
 //			ShLib.printReport(report);
 //		}
 		rdfModel.write(new FileOutputStream(outputFile), "TURTLE");
+		
 	}
 
 	private static Model getRDFModel(Oquare oquareMetrics) {
@@ -78,24 +79,25 @@ public class SaveAsRDF {
 	
 	public static Map<String, String> getMetricAcronymMap() {
 		Map<String, String> acronymMap = new HashMap<>();
-		acronymMap.put("POnto", "https://purl.archive.org/oquo#AncestorsPerClassMetric");
-		acronymMap.put("RROnto", "https://purl.archive.org/oquo#RelationshipRichnessMetric");
-		acronymMap.put("LCOMOnto", "https://purl.archive.org/oquo#LackOfCohesionInMethodsMetric");
-		acronymMap.put("INROnto", "https://purl.archive.org/oquo#RelationshipsPerClassMetric");
-		acronymMap.put("AROnto", "https://purl.archive.org/oquo#AttributeRichnessMetric");
-		acronymMap.put("TMOnto2", "https://purl.archive.org/oquo#Tangledness2Metric");
-		acronymMap.put("PROnto", "https://purl.archive.org/oquo#PropertiesRichnessMetric");
-		acronymMap.put("WMCOnto2", "https://purl.archive.org/oquo#WeightMethodPerClass2Metric");
-		acronymMap.put("NOMOnto", "https://purl.archive.org/oquo#NumberOfPropertiesMetric");
-		acronymMap.put("DITOnto", "https://purl.archive.org/oquo#DepthOfSubsumptionHierarchyMetric");
-		acronymMap.put("CBOOnto", "https://purl.archive.org/oquo#CouplingBetweenObjectsMetric");
-		acronymMap.put("NACOnto", "https://purl.archive.org/oquo#NumberOfAncestorClassesMetric");
-		acronymMap.put("ANOnto", "https://purl.archive.org/oquo#AnnotationRichnessMetric");
-		acronymMap.put("WMCOnto", "https://purl.archive.org/oquo#WeightMethodPerClassMetric");
-		acronymMap.put("TMOnto", "https://purl.archive.org/oquo#TanglednessMetric");
-		acronymMap.put("NOCOnto", "https://purl.archive.org/oquo#NumberOfChildrenClassesMetric");
-		acronymMap.put("CROnto", "https://purl.archive.org/oquo#ClassRichnessMetric");
-		acronymMap.put("RFCOnto", "https://purl.archive.org/oquo#ResponseForAClassMetric");
+		
+		acronymMap.put("POnto", Namespaces.OQUO_NS + "AncestorsPerClassMetric");
+		acronymMap.put("RROnto", Namespaces.OQUO_NS + "RelationshipRichnessMetric");
+		acronymMap.put("LCOMOnto", Namespaces.OQUO_NS + "LackOfCohesionInMethodsMetric");
+		acronymMap.put("INROnto", Namespaces.OQUO_NS + "RelationshipsPerClassMetric");
+		acronymMap.put("AROnto", Namespaces.OQUO_NS + "AttributeRichnessMetric");
+		acronymMap.put("TMOnto2", Namespaces.OQUO_NS + "Tangledness2Metric");
+		acronymMap.put("PROnto", Namespaces.OQUO_NS + "PropertiesRichnessMetric");
+		acronymMap.put("WMCOnto2", Namespaces.OQUO_NS + "WeightMethodPerClass2Metric");
+		acronymMap.put("NOMOnto", Namespaces.OQUO_NS + "NumberOfPropertiesMetric");
+		acronymMap.put("DITOnto", Namespaces.OQUO_NS + "DepthOfSubsumptionHierarchyMetric");
+		acronymMap.put("CBOOnto", Namespaces.OQUO_NS + "CouplingBetweenObjectsMetric");
+		acronymMap.put("NACOnto", Namespaces.OQUO_NS + "NumberOfAncestorClassesMetric");
+		acronymMap.put("ANOnto", Namespaces.OQUO_NS + "AnnotationRichnessMetric");
+		acronymMap.put("WMCOnto", Namespaces.OQUO_NS + "WeightMethodPerClassMetric");
+		acronymMap.put("TMOnto", Namespaces.OQUO_NS + "TanglednessMetric");
+		acronymMap.put("NOCOnto", Namespaces.OQUO_NS + "NumberOfChildrenClassesMetric");
+		acronymMap.put("CROnto", Namespaces.OQUO_NS + "ClassRichnessMetric");
+		acronymMap.put("RFCOnto", Namespaces.OQUO_NS + "ResponseForAClassMetric");
 		
 		return acronymMap;
 	}
