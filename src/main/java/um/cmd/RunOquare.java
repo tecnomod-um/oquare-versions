@@ -3,6 +3,7 @@ package um.cmd;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -13,8 +14,11 @@ import javax.xml.bind.JAXBException;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.validator.routines.UrlValidator;
 import org.semanticweb.owlapi.apibinding.OWLManager;
+import org.semanticweb.owlapi.model.MissingImportHandlingStrategy;
 import org.semanticweb.owlapi.model.OWLOntology;
 import org.semanticweb.owlapi.model.OWLOntologyCreationException;
+import org.semanticweb.owlapi.model.OWLOntologyIRIMapper;
+import org.semanticweb.owlapi.model.OWLOntologyManager;
 
 import um.gwt.shared.corpusgen.ontology.OntologyVersion;
 import um.gwt.shared.corpusgen.ontology.OntologyVersionBioPortal;
@@ -26,6 +30,7 @@ import um.library.rdf.SaveAsRDF;
 import um.library.regex.MyRegexParsers;
 import um.library.xml.SaveAsXML;
 import um.oquare.versions.tools.CalculateOquareMetrics;
+import um.owlapi.utils.OWLUtils;
 import um.owlapiextension.reasoning.MyReasonerFactory.ReasonerType;
 
 public class RunOquare {
@@ -177,7 +182,14 @@ public class RunOquare {
 	private static OntologyVersionDownloadInformation getOvdi (String ontologyPath) throws IOException{
 		OWLOntology ontology = null;
 		try {
-			ontology = OWLManager.createOWLOntologyManager().loadOntologyFromOntologyDocument(new File(ontologyPath));
+			OWLOntologyManager  ontologyManager = OWLManager.createConcurrentOWLOntologyManager();
+			OWLOntologyIRIMapper iriMapper = OWLUtils.getIRIMapper(ontologyPath);
+			if (iriMapper != null) {
+				ontologyManager.getIRIMappers().add(iriMapper);
+			}
+			/* Prevent exceptions when an import cannot be loaded*/
+			ontologyManager.getOntologyConfigurator().setMissingImportHandlingStrategy(MissingImportHandlingStrategy.SILENT);
+			ontology = ontologyManager.loadOntologyFromOntologyDocument(new File(ontologyPath));
 		} catch (OWLOntologyCreationException e) {
 			ontology = null;
 		}
@@ -207,6 +219,8 @@ public class RunOquare {
 		return ovdi;
 	}
 	
+
+
 	private static String getOntologyVersionIRI(OWLOntology ontology) {
 		if (ontology.getOntologyID().getVersionIRI().isPresent()) {
 			return ontology.getOntologyID().getVersionIRI().get().toString();
