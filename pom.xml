@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 	<groupId>es.um.dis.tecnomod</groupId>
 	<artifactId>oquare-versions</artifactId>
-	<version>0.0.11</version>
+	<version>0.0.12</version>
 	<packaging>jar</packaging>
 
 	<properties>
@@ -16,7 +16,7 @@
 		<jena.version>3.17.0</jena.version>
 		<!--		<slf4j-log4j12.version>1.5.2</slf4j-log4j12.version>-->
 		<slf4j-log4j12.version>1.7.30</slf4j-log4j12.version>
-		<oquo-instance-creator.version>0.0.4</oquo-instance-creator.version>
+		<oquo-instance-creator.version>0.0.6</oquo-instance-creator.version>
 		<owlapi.version>5.1.10</owlapi.version>
 	</properties>
 
