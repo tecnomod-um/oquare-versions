@@ -23,6 +23,8 @@ public class SaveAsRDF {
 	private static final String LOWER_BEST_IRI = Namespaces.QM_NS + "LowerBest";
 	private static final String RAW_SCALE_IRI = Namespaces.OQUO_NS + "RawScale";
 	private static final String OQUO_OQUARE_NS = "https://purl.org/oquo-oquare#";
+	private static final String OQUARE_SOFTWARE_AGENT_IRI = OQUO_OQUARE_NS +  "oquare-software-agent";
+	private static final String SOFTWARE_AGENT_IRI = Namespaces.PROV_NS + "SoftwareAgent";
 
 
 	public static void save(Oquare oquareMetrics, File outputFile) throws FileNotFoundException {
@@ -62,6 +64,8 @@ public class SaveAsRDF {
 				observationInfo.setValue(metricValue);
 				observationInfo.setConfigurationDataList(Collections.emptyList());
 				observationInfo.setIssues(Collections.emptyList());
+				observationInfo.setAgentIRI(OQUARE_SOFTWARE_AGENT_IRI);
+				observationInfo.setAgentTypeIRI(SOFTWARE_AGENT_IRI);
 				InstanceCreator.createObservation(rdfModel, observationInfo);
 			} else {
 				System.err.println(String.format("Error - metric %s (%s) not found.", metricAcronym, metricIRI));
@@ -106,16 +110,16 @@ public class SaveAsRDF {
 		rankingFunctionMap.put("TMOnto2", LOWER_BEST_IRI);
 		rankingFunctionMap.put("PROnto", HIGHER_BEST_IRI);
 		rankingFunctionMap.put("WMCOnto2", LOWER_BEST_IRI);
-		rankingFunctionMap.put("NOMOnto", LOWER_BEST_IRI);
+		rankingFunctionMap.put("NOMOnto", HIGHER_BEST_IRI);
 		rankingFunctionMap.put("DITOnto", LOWER_BEST_IRI);
 		rankingFunctionMap.put("CBOOnto", LOWER_BEST_IRI);
 		rankingFunctionMap.put("NACOnto", LOWER_BEST_IRI);
 		rankingFunctionMap.put("ANOnto", HIGHER_BEST_IRI);
 		rankingFunctionMap.put("WMCOnto", LOWER_BEST_IRI);
 		rankingFunctionMap.put("TMOnto", LOWER_BEST_IRI);
-		rankingFunctionMap.put("NOCOnto", HIGHER_BEST_IRI);
+		rankingFunctionMap.put("NOCOnto", LOWER_BEST_IRI);
 		rankingFunctionMap.put("CROnto", HIGHER_BEST_IRI);
-		rankingFunctionMap.put("RFCOnto", LOWER_BEST_IRI);
+		rankingFunctionMap.put("RFCOnto", HIGHER_BEST_IRI);
 
 		return rankingFunctionMap;
 	}
